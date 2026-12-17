@@ -204,8 +204,7 @@ medidas, documentadas en `datos_comun.py`:
    conserva `{K5, P2, K5}` en vez de `{K5, P2, K5, P2}` (que con T=6 dejaría la
    secuencia en longitud 1) y `L = [2, 6, 10]` se recorta a `[2, 6, 6]` porque L
    no puede superar el número de frames. Todo está documentado en la cabecera del
-   archivo. **En `Very-New-trials` además el backbone es VGG-16, no la ResNet-18
-   del artículo.**
+   archivo.
 
 ---
 
@@ -213,10 +212,10 @@ medidas, documentadas en `datos_comun.py`:
 
 - Hu, L.; Feng, W.; Gao, L.; Liu, Z.; Wan, L. *CorrNet+: Sign Language
   Recognition and Translation via Spatial-Temporal Correlation.* arXiv:2404.11111,
-  2024. → `codigos/corrnetplus.pdf`
+  2024.
 - Yayla, R.; Üçgün, H.; Abbas, M. *Pose-Based Static Sign Language Recognition
   with Deep Learning for Turkish, Arabic, and American Sign Languages.*
-  Sensors 2026, 26, 524. → `codigos/sensors-26-00524.pdf`
+  Sensors 2026, 26, 524.
 - Liu, Z. et al. *Swin Transformer: Hierarchical Vision Transformer using Shifted
   Windows.* ICCV 2021.
   Spaces.* 2023.
@@ -224,3 +223,5 @@ medidas, documentadas en `datos_comun.py`:
   Skeleton-Based Action Recognition.* AAAI 2018.
 - Shi, L. et al. *Two-Stream Adaptive Graph Convolutional Networks for
   Skeleton-Based Action Recognition.* CVPR 2019.
+- Muñoz Galindez, J.A., Villota Coral, L.V., Vargas Cañas, R.: The dynamic Colombian
+  sign language dataset for basic conversation LSC70. Data in Brief 58 (2025)
