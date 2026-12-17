@@ -196,7 +196,7 @@ medidas, documentadas en `datos_comun.py`:
 
 ---
 
-## limitación con CorrNet+.
+## Limitación con CorrNet+.
 **CorrNet+ está adaptado de reconocimiento continuo a aislado.** El artículo
    resuelve CSLR con pérdida CTC sobre vídeos de 150–300 frames. Aquí hay 6
    frames y un solo gloss, así que se usa entropía cruzada, se omiten las
