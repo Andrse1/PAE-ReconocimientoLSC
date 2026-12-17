@@ -27,7 +27,6 @@ Todo lo que no indique un backbone concreto aplica a las dos. Ver
 | `03_cnn_gnn.py` | Backbone 2D¹ por frame + **GNN** espacio-temporal (ST-GCN con adyacencia adaptativa). |
 | `04_corrnet_plus.py` | **CorrNet+** (Hu et al., arXiv:2404.11111), configuración de mejor desempeño del artículo. Con VGG-16¹ cambia el backbone, así que ya no es la configuración exacta. |
 | `05_swin_transformer.py` | **Swin Transformer-Tiny** según *Sensors* 2026, 26, 524. |
-| `06_vision_mamba.py` | **Vision Mamba / VMamba** (bloques VSS + SS2D) según el mismo artículo. |
 | `comparar_modelos.py` | Tabla y gráficas comparativas a partir de los resultados ya generados. |
 | `_test_rapido.py` | Pruebas de humo: corrección del escaneo selectivo + forward/backward de los seis. |
 | `_bench.py` | Velocidad y memoria por paso; estima la duración de una validación cruzada. |
@@ -170,12 +169,10 @@ carga de datos:
 | CorrNet+ | ResNet-18 | 80.3 M | 8 | 225 | 5.9 GiB | 0.83 | 80 | 5.5 |
 | CorrNet+ | VGG-16 | 90.5 M | 8 | 659 | 14.2 GiB | 2.43 | 80 | 16.2 |
 | Swin-T | propio | — | 8 | 550 | 17.9 GiB | 2.03 | 50 | 8.5 |
-| Vision Mamba | sin preentrenar | — | 6 | — | **no cabe** (~107 GiB) | — | 50 | — |
 
 \* Cota superior, suponiendo que se agotan todas las épocas. El early stopping
 normalmente recorta bastante. Con `--modalidad AN` o `ANH` los tiempos se reducen
-aproximadamente a la mitad. Vision Mamba a 480 px no cabe en 24 GB: ver la
-limitación 3 más abajo.
+aproximadamente a la mitad. 
 
 **El cuello de botella depende del backbone:**
 
@@ -199,19 +196,8 @@ medidas, documentadas en `datos_comun.py`:
 
 ---
 
-## Tres limitaciones que afectan a la comparación
-
-1. **Vision Mamba entrena desde cero.** No existe un checkpoint de VMamba-Tiny en
-   torchvision, y la implementación oficial depende del kernel CUDA
-   `selective_scan_cuda` (paquete `mamba-ssm`), que exige compilar extensiones.
-   `06_vision_mamba.py` implementa el escaneo selectivo solo con PyTorch, y por
-   tanto parte de pesos aleatorios mientras que los otros cinco modelos parten de
-   ImageNet. **Es su principal desventaja en esta comparación y hay que decirlo
-   al interpretar los resultados**: el artículo de *Sensors* lo reporta como el
-   mejor de los tres, pero allí sí estaba preentrenado. La constante `RUTA_PESOS`
-   permite cargar un checkpoint compatible si se dispone de uno.
-
-2. **CorrNet+ está adaptado de reconocimiento continuo a aislado.** El artículo
+## limitación con CorrNet+.
+**CorrNet+ está adaptado de reconocimiento continuo a aislado.** El artículo
    resuelve CSLR con pérdida CTC sobre vídeos de 150–300 frames. Aquí hay 6
    frames y un solo gloss, así que se usa entropía cruzada, se omiten las
    pérdidas auxiliares VE/VA/TLP (específicas de la alineación CTC), el 1D CNN
@@ -220,25 +206,6 @@ medidas, documentadas en `datos_comun.py`:
    no puede superar el número de frames. Todo está documentado en la cabecera del
    archivo. **En `Very-New-trials` además el backbone es VGG-16, no la ResNet-18
    del artículo.**
-
-3. **Vision Mamba no cabe en la GPU con `tam_cuerpo=480`** (problema abierto,
-   sin corregir). Se diseñó para 128 px (cabecera de `06_vision_mamba.py`). Al
-   subir la resolución a 480 px, como en los demás modelos, la primera etapa pasa
-   de (128/4)² = 1.024 a (480/4)² = 14.400 parches. Como el escaneo selectivo
-   está en PyTorch puro (sin el kernel `mamba-ssm`) y guarda todos los estados
-   intermedios para el backward, la memoria crece en la misma proporción. El
-   entrenamiento falla con `torch.OutOfMemoryError` en `escaneo_selectivo`.
-   Medido en una RTX A5000 en modo `dual`:
-
-   | Cuerpo | Lote | VRAM | min/época | 50 épocas × 5 pliegues |
-   |---|---:|---:|---:|---:|
-   | 480 px | 6 (actual) | ~107 GiB → OOM | — | — |
-   | 480 px | 2 | OOM | — | — |
-   | 480 px | 1 | 18.0 GiB | 45.9 | ~190 h |
-   | 320 px | 4 | OOM | — | — |
-   | 320 px | 2 | 17.2 GiB | 14.0 | ~58 h |
-   | 224 px | 6 | OOM | — | — |
-   | 128 px | 6 | 13.9 GiB | 2.6 | ~11 h |
 
 ---
 
@@ -252,8 +219,6 @@ medidas, documentadas en `datos_comun.py`:
   Sensors 2026, 26, 524. → `codigos/sensors-26-00524.pdf`
 - Liu, Z. et al. *Swin Transformer: Hierarchical Vision Transformer using Shifted
   Windows.* ICCV 2021.
-- Liu, Y. et al. *VMamba: Visual State Space Model.* 2024.
-- Gu, A.; Dao, T. *Mamba: Linear-Time Sequence Modeling with Selective State
   Spaces.* 2023.
 - Yan, S.; Xiong, Y.; Lin, D. *Spatial Temporal Graph Convolutional Networks for
   Skeleton-Based Action Recognition.* AAAI 2018.
