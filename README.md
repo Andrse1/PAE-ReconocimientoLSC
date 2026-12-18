@@ -67,7 +67,7 @@ python comparar_modelos.py
 Opciones comunes a los seis modelos: `--modalidad`, `--gpu`, `--epocas`, `--lote`, `--lr`,
 `--paciencia`, `--pliegues`, `--workers`, `--semilla`, `--sin-amp`, `--rapido`.
 
-## Decisiones de diseño que conviene conocer
+## Decisiones de diseño
 
 ### La unidad de muestra es la secuencia, no el frame
 
@@ -123,7 +123,7 @@ engañosa.
 
 ---
 
-## Sobre el WER — léase antes de interpretar los resultados
+## Sobre el WER
 
 El WER se calcula con la **distancia de Levenshtein completa**,
 `WER = (S + I + D) / N`, con una frase por muestra.
@@ -151,7 +151,7 @@ informativa, porque mide cuánto se degrada el modelo en las clases minoritarias
 
 ---
 
-## Coste computacional medido (RTX A5000, modalidad `dual`)
+## Coste computacional medido
 
 Medido el **2026-11-20** con la configuración actual de cada archivo (cuerpo a
 **480 px**, manos a **120 px**), con tensores sintéticos y bfloat16, en una sola
